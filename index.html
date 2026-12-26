@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyDesk — Local-First PDF Study Workspace</title>
+  <meta name="description" content="Turn uploaded PDFs into organized study materials, OCR scanned documents, practice tests, flashcards, and run local PDF & productivity tools." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b72f0'/%3E%3Cstop offset='1' stop-color='%235b43c4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 20c0-2.2 1.8-4 4-4h16l10 10v18c0 2.2-1.8 4-4 4H22c-2.2 0-4-1.8-4-4V20z' fill='rgba(255,255,255,0.92)'/%3E%3Cpath d='M25 32h14M25 39h10' stroke='%236247b8' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M36 16v9c0 1.1.9 2 2 2h10' fill='%23d7cefb'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=4" />
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('studydesk_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var sec = localStorage.getItem('studydesk_section') || 'overview';
+        document.documentElement.setAttribute('data-theme', mode);
+        document.documentElement.setAttribute('data-section', sec);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body data-section="overview">
+  <div class="app-ambient" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <path d="M6 7.5A2.5 2.5 0 0 1 8.5 5h7.2L22 11.3v9.2a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 6 20.5v-13Z" fill="currentColor" fill-opacity=".95"/>
+            <path d="M15.5 5v4.5a2 2 0 0 0 2 2H22" fill="currentColor" fill-opacity=".35"/>
+            <path d="M10.5 14.5h7M10.5 18.2h5" stroke="var(--accent-strong)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">StudyDesk</span>
+          <span class="brand-tag">Local-first workspace</span>
+        </div>
+        <button class="icon-btn mobile-only" id="sidebarCloseBtn" aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <div class="nav-group-label">Workspace</div>
+        <button class="nav-item active" data-section="overview">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg></span>
+          <span class="nav-label">Overview</span>
+        </button>
+        <button class="nav-item" data-section="library">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+          <span class="nav-label">PDF library</span>
+          <span class="nav-count" id="navCountDocs">0</span>
+        </button>
+        <button class="nav-item" data-section="folders">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></span>
+          <span class="nav-label">Exam folders</span>
+          <span class="nav-count" id="navCountFolders">0</span>
+        </button>
+        <button class="nav-item" data-section="scanned">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10M7 8h6M7 16h8"/></svg></span>
+          <span class="nav-label">Scanned PDFs</span>
+          <span class="nav-count" id="navCountScanned">0</span>
+        </button>
+
+        <div class="nav-group-label">Tools</div>
+        <button class="nav-item" data-section="pdf-tools">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><rect x="4" y="4" width="16" height="16" rx="4"/></svg></span>
+          <span class="nav-label">PDF tools</span>
+          <span class="nav-pill">26</span>
+        </button>
+        <button class="nav-item" data-section="tools">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+          <span class="nav-label">Tools catalog</span>
+          <span class="nav-pill">12</span>
+        </button>
+
+        <div class="nav-group-label">Study</div>
+        <button class="nav-item" data-section="notes">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg></span>
+          <span class="nav-label">Study notes</span>
+          <span class="nav-count" id="navCountNotes">0</span>
+        </button>
+        <button class="nav-item" data-section="practice">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="nav-label">Practice tests</span>
+          <span class="nav-count" id="navCountQuestions">0</span>
+        </button>
+        <button class="nav-item" data-section="flashcards">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="13" rx="2.5"/><path d="M7 6V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/></svg></span>
+          <span class="nav-label">Flashcards</span>
+          <span class="nav-count" id="navCountCards">0</span>
+        </button>
+        <button class="nav-item" data-section="performance">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span>
+          <span class="nav-label">Performance</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="status-card" id="openSettingsBtn" type="button">
+          <div class="status-dot-wrap">
+            <span class="status-dot" id="ollamaStatusDot"></span>
+          </div>
+          <div class="status-card-info">
+            <span class="status-card-title" id="ollamaStatusTitle">Local AI: Checking...</span>
+            <span class="status-card-sub" id="ollamaStatusSub">Ollama · 127.0.0.1:11434</span>
+          </div>
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" opacity=".6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="sidebarToggleBtn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div class="page-heading">
+            <h1 id="pageTitle">Overview</h1>
+            <p id="pageSubtitle">Your local-first study command center</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <label class="quick-search" aria-label="Quick search across StudyDesk">
+            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="globalSearchInput" placeholder="Search everything..." />
+            <kbd>Ctrl K</kbd>
+          </label>
+
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle light / dark mode" aria-label="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+
+          <button class="btn btn-primary" id="quickUploadBtn" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>Upload PDFs</span>
+          </button>
+          <input type="file" id="globalPdfInput" accept="application/pdf,.pdf" multiple hidden />
+        </div>
+      </header>
+
+      <main class="content" id="mainContent" tabindex="-1">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Loading your local StudyDesk workspace...</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal Overlay -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-panel" id="modalPanel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Modal</h2>
+          <p id="modalSubtitle" class="modal-subtitle"></p>
+        </div>
+        <button class="icon-btn" id="modalCloseBtn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Side Drawer for Question Info & Source Viewer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden>
+    <aside class="drawer-panel" id="drawerPanel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-badges" id="drawerBadges"></div>
+          <h2 id="drawerTitle">Question Info</h2>
+        </div>
+        <button class="icon-btn" id="drawerCloseBtn" aria-label="Close drawer">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- Global Progress Banner (OCR / PDF Ingestion / AI Generation) -->
+  <div class="task-toast" id="taskToast" hidden>
+    <div class="task-toast-head">
+      <span class="spinner spinner-sm"></span>
+      <strong id="taskToastTitle">Processing...</strong>
+      <span id="taskToastPct" class="mono-num">0%</span>
+    </div>
+    <p id="taskToastDetail">Preparing local worker...</p>
+    <div class="progress-track"><div class="progress-fill" id="taskToastBar" style="width:0%"></div></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script type="module" src="app.js?v=5"></script>
+</body>
+</html>
